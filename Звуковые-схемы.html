@@ -1,0 +1,589 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Звуковые схемы</title>
+<style>
+  :root {
+    --paper: #fdfcf7;
+    --grid: #d5e3f3;
+    --ink: #1d2540;
+    --soft: #5b6480;
+    --blue: #7634D2;
+    --red: #FFD500;
+    --green: #23a05a;
+    --yellow: #FFD500;
+    --bg: #FBF0F3;
+    --card: #ffffff;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    font-family: "Nunito", ui-rounded, system-ui, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    -webkit-user-select: none; user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  header { padding: 10px 16px 6px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; }
+  .home {
+    justify-self: start; flex: none; display: inline-flex; align-items: center; min-height: 40px; padding: 6px 14px;
+    border-radius: 14px; background: #fff; color: var(--ink); text-decoration: none;
+    font-weight: 700; font-size: 18px; box-shadow: 0 4px 14px rgba(181, 112, 124, .10); white-space: nowrap;
+  }
+  .home:active { transform: translateY(2px); box-shadow: 0 1px 4px rgba(181, 112, 124, .12); }
+  .dots { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+  .dots button {
+    width: 18px; height: 18px; border-radius: 50%; border: 3px solid #b9c6de;
+    background: #fff; padding: 0; cursor: pointer; transition: transform .15s;
+  }
+  .dots button.done { background: var(--blue); border-color: var(--blue); }
+  .dots button.now { background: var(--yellow); border-color: var(--ink); transform: scale(1.35); }
+
+  main { flex: 1; overflow-y: auto; padding: 8px 16px 16px; }
+  section { display: none; max-width: 820px; margin: 0 auto; text-align: center; }
+  section.on { display: flow-root; animation: appear .35s ease-out; }
+  @keyframes appear { from { opacity: 0; transform: translateY(10px); } }
+
+  h1 { font-size: clamp(30px, 5.2vw, 52px); margin: 6px 0 8px; line-height: 1.1; }
+  h1 small { display: block; font-size: .45em; color: var(--soft); font-weight: 600; margin-bottom: 4px; }
+  p { font-size: clamp(21px, 3vw, 30px); line-height: 1.35; margin: 8px auto; max-width: 22em; }
+  p.task {
+    display: inline-block; background: #E2F3EC; border-radius: 16px; padding: 8px 18px;
+    font-size: clamp(18px, 2.4vw, 24px);
+  }
+  p.note { font-size: clamp(17px, 2.1vw, 22px); color: var(--soft); max-width: 30em; }
+  b.r { color: var(--blue); font-weight: 800; }
+  b.k { color: var(--blue); }
+  b.g { color: var(--green); }
+
+  .paper {
+    max-width: 720px; margin: 12px auto; border-radius: 18px; padding: 16px;
+    background-color: var(--paper);
+    background-image:
+      linear-gradient(var(--grid) 1.5px, transparent 1.5px),
+      linear-gradient(90deg, var(--grid) 1.5px, transparent 1.5px);
+    background-size: 28px 28px;
+    box-shadow: 0 2px 0 #c9d6ea, 0 10px 24px rgba(40, 70, 140, .12);
+  }
+
+  .btn {
+    font: inherit; font-weight: 700; font-size: clamp(18px, 2.4vw, 24px);
+    border: 0; border-radius: 16px; padding: 12px 22px; margin: 4px; cursor: pointer;
+    background: #fff; color: var(--ink); box-shadow: 0 4px 14px rgba(181, 112, 124, .10);
+  }
+  .btn:active { transform: translateY(2px); box-shadow: 0 1px 4px rgba(181, 112, 124, .12); }
+  .btn.main { background: var(--blue); color: #fff; box-shadow: 0 3px 0 #7634D2; }
+
+  /* схемы */
+  .schemes { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-around; gap: 10px; }
+  .schemes.one { grid-template-columns: auto; }
+  @media (max-width: 600px) { .schemes { grid-template-columns: 1fr; } }
+  .scheme .pic { font-size: clamp(40px, 6vw, 58px); line-height: 1.1; }
+  .scheme .word { font-size: clamp(24px, 3.8vw, 38px); font-weight: 700; line-height: 1.3; letter-spacing: .04em; }
+  .scheme .word small { font-size: .5em; color: var(--soft); font-weight: 600; letter-spacing: 0; }
+  .scheme svg { display: block; margin: 6px auto 0; height: clamp(58px, 9vw, 78px); width: auto; }
+  .scheme svg .part { fill: #fff; stroke: var(--ink); stroke-width: 2.5; cursor: pointer; stroke-linejoin: round; }
+  .scheme svg text { font-family: inherit; font-weight: 700; font-size: 22px; fill: var(--ink); pointer-events: none; text-anchor: middle; }
+  .scheme svg .part.r { fill: #f7a3a6; } .scheme svg .part.b { fill: #a9bdf7; } .scheme svg .part.g { fill: #9fdcb8; }
+  .scheme svg .acc { fill: var(--ink); font-weight: 400; pointer-events: none; }
+  .scheme svg .brk { stroke: var(--ink); stroke-width: 4; stroke-linecap: round; }
+  .scheme svg .part.bad { animation: flash .4s; }
+  @keyframes flash { 50% { fill: #ddd; } }
+  .palette { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 8px 0; }
+  .palette .btn { display: flex; align-items: center; gap: 8px; font-size: clamp(16px, 2.1vw, 21px); padding: 10px 16px; margin: 0; }
+  .palette .btn::before { content: ""; width: 24px; height: 24px; border-radius: 50%; background: var(--c); border: 2px solid var(--ink); }
+  .palette .btn.sel { outline: 4px solid var(--ink); }
+
+  /* правила */
+  .rules { max-width: 640px; margin: 12px auto; display: grid; gap: 10px; text-align: left; }
+  .rules div { background: var(--card); border-radius: 18px; padding: 12px 18px; font-size: clamp(19px, 2.7vw, 27px); border-left: 8px solid var(--yellow); line-height: 1.3; }
+
+  /* тест */
+  .opts { display: flex; flex-direction: column; align-items: center; gap: 10px; margin: 14px 0; }
+  .opt { min-width: 220px; display: flex; align-items: center; justify-content: center; gap: 12px; }
+  .opt.yes { background: #c9f0d8; box-shadow: 0 3px 0 var(--green); }
+  .opt.nope { animation: shake .35s; opacity: .55; }
+  @keyframes shake { 25% { translate: -6px 0; } 75% { translate: 6px 0; } }
+  .sqs { display: inline-flex; gap: 6px; }
+  .sq, .dg { width: 34px; height: 34px; border: 2.5px solid var(--ink); border-radius: 6px; display: inline-block; }
+  .sq.r { background: #f7a3a6; } .sq.b { background: #a9bdf7; } .sq.g { background: #9fdcb8; }
+  .dg { background: linear-gradient(to top right, var(--l) 50%, var(--u) 50%); }
+  .stars { font-size: clamp(28px, 5vw, 44px); letter-spacing: 4px; min-height: 1.3em; }
+  .qpaper { min-height: 160px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .qpaper p { margin: 6px auto; }
+  .opt.no { opacity: .45; animation: shake .35s; }
+  .big { font-size: clamp(64px, 16vw, 120px); font-weight: 800; line-height: 1.1; margin: 8px 0; }
+  /* инфографика на первом экране */
+  .infog { display: flex; flex-direction: column; align-items: center; gap: 6px; margin-top: 10px; }
+  .lrow { display: flex; align-items: center; gap: 10px; }
+  .pic-big { font-size: 72px; line-height: 1; }
+  .arr { font-size: 40px; font-weight: 800; color: var(--soft); margin: 0 4px; }
+  .lt { width: 64px; height: 64px; border: 3px solid var(--ink); border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; font-size: 40px; font-weight: 800; }
+  .lt.sm { width: 34px; height: 34px; border-width: 2.5px; border-radius: 8px; font-size: 0; }
+  .lt.r { background: #f7a3a6; } .lt.b { background: #a9bdf7; } .lt.g { background: #9fdcb8; }
+  .dgbig { position: relative; width: 170px; height: 170px; border: 3px solid var(--ink); border-radius: 14px; margin-top: 14px;
+    background: linear-gradient(to top right, #a9bdf7 50%, #f7a3a6 50%); }
+  .dgbig span { position: absolute; font-size: 64px; font-weight: 800; line-height: 1; }
+  .dgbig .bl { left: 18px; bottom: 12px; color: var(--blue); }
+  .dgbig .tr { right: 18px; top: 12px; color: var(--blue); }
+  .legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin-top: 12px; font-size: 22px; font-weight: 700; }
+  .legend div { display: flex; align-items: center; gap: 8px; }
+  .legend { flex-direction: column; align-items: center; }
+  .lpair { display: flex; gap: 18px; }
+  .cap { font-size: 22px; color: var(--soft); margin: 4px auto; }
+  /* Запомни: карточки-картинки */
+  .memo { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; max-width: 640px; margin: 12px auto; }
+  .mc { background: #fff; border-radius: 18px; padding: 14px 8px 10px; box-shadow: 0 4px 14px rgba(181, 112, 124, .10); }
+  .mc.wide { grid-column: 1 / -1; }
+  .mc .row { display: flex; justify-content: center; align-items: center; gap: 6px; min-height: 58px; }
+  .mcap { font-size: 20px; color: var(--soft); margin: 6px 0 0; font-weight: 600; }
+  .mini-merge { position: relative; width: 86px; height: 86px; margin: 0 auto; border: 2.5px solid var(--ink); border-radius: 10px;
+    background: linear-gradient(to top right, #a9bdf7 50%, #f7a3a6 50%); }
+  .mini-merge span { position: absolute; font-size: 30px; font-weight: 800; line-height: 1; }
+  .mini-merge .bl { left: 9px; bottom: 7px; color: var(--blue); }
+  .mini-merge .tr { right: 9px; top: 7px; color: var(--blue); }
+  .chip { display: inline-flex; width: 42px; height: 42px; align-items: center; justify-content: center; border-radius: 10px; border: 2.5px solid var(--ink); font-size: 24px; font-weight: 800; }
+  .chip.g { background: #9fdcb8; }
+  .chip.no { background: #f3f4f8; color: var(--soft); text-decoration: line-through; }
+  .bar { display: inline-block; width: 4px; height: 40px; background: var(--ink); border-radius: 2px; }
+  .mw { font-size: 34px; font-weight: 800; }
+  @media (max-width: 560px) { .mw { font-size: 28px; } .mini-merge { width: 74px; height: 74px; } }
+  .dotc { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--ink); display: inline-block; flex: none; }
+
+  footer {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    padding: 10px 16px calc(12px + env(safe-area-inset-bottom)); background: #fff; box-shadow: 0 -2px 12px rgba(40, 70, 140, .1);
+  }
+  footer .btn { margin: 0; }
+  footer .btn.main { padding-left: 34px; padding-right: 34px; }
+  /* телефон */
+  body, button { touch-action: manipulation; }
+  @media (max-width: 560px) {
+    header { padding: 8px 12px 4px; }
+    .home { font-size: 16px; padding: 6px 12px; }
+    .dots { gap: 6px; }
+    .dots button { width: 15px; height: 15px; border-width: 2px; }
+    main { padding: 6px 14px 14px; }
+    h1 { font-size: 30px; }
+    p { font-size: 20px; }
+    p.task { font-size: 17px; padding: 8px 14px; }
+    .paper { margin: 10px auto; border-radius: 14px; padding: 10px 12px; }
+    footer { padding: 8px 12px calc(10px + env(safe-area-inset-bottom)); }
+    footer .btn { min-height: 52px; padding: 10px 16px; font-size: 20px; }
+    footer .btn.main { flex: 1; max-width: 220px; }
+    .scheme { display: grid; grid-template-columns: 54px 1fr auto; align-items: center; text-align: left; }
+    .scheme .pic { font-size: 26px; white-space: nowrap; letter-spacing: -8px; }
+    .scheme .word { font-size: 23px; }
+    .scheme svg { height: 56px; margin: 4px 0; }
+    .palette { gap: 6px; }
+    .palette .btn { font-size: 16px; padding: 10px 12px; }
+    .opt { min-width: 0; width: 100%; max-width: 300px; }
+    .rules div { font-size: 19px; padding: 10px 14px; }
+  }
+  @media (prefers-reduced-motion: reduce) { section.on, .bad, .opt.nope { animation: none !important; } }
+  /* safe area: одинаковые поля слева и справа, навбар выше системной полосы */
+  body { padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left); }
+  footer { padding-bottom: calc(12px + env(safe-area-inset-bottom)) !important; }
+  /* фон слегка розовый; плашки белые с небольшой прозрачностью */
+  body { background: #FEF9FB !important; }
+  .task, .rules div, .mc, .card, .bin:not(.v):not(.d) {
+    background: linear-gradient(to bottom right, rgba(255, 255, 255, .95), rgba(255, 255, 255, .55)) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), 0 10px 30px rgba(181, 112, 124, .10) !important;
+    border: 1.5px solid rgba(255, 255, 255, .9);
+    -webkit-backdrop-filter: blur(14px) saturate(1.3);
+    backdrop-filter: blur(14px) saturate(1.3);
+  }
+  .rules div { border-left: 8px solid var(--yellow); }
+  /* CTA: голубое стекло, градиент из цвета иконки */
+  .btn.main {
+    background: linear-gradient(to bottom right, rgba(47, 124, 240, .98), rgba(47, 124, 240, .82)) !important;
+    color: #fff !important;
+    border: 1.5px solid rgba(255, 255, 255, .9);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5) !important;
+    -webkit-backdrop-filter: blur(14px) saturate(1.3);
+    backdrop-filter: blur(14px) saturate(1.3);
+  }
+  /* кнопки «Уроки» и «Назад»: без синей обводки, белое стекло */
+  .home, .btn:not(.main) {
+    background: rgba(255, 255, 255, .85) !important;
+    border: 1.5px solid rgba(255, 255, 255, .9);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), 0 4px 14px rgba(181, 112, 124, .10) !important;
+  }
+  /* контраст второстепенных кнопок: нижняя панель тонированная, рамка фиолетовая */
+  footer { background: rgba(253, 246, 249, .9) !important; }
+  .home, .btn:not(.main) { border: 1.5px solid rgba(118, 52, 210, .28) !important; }
+  /* палитра: больше воздуха, мягкое кольцо у выбранного; информационная плашка чуть розовее */
+  .palette { gap: 14px; row-gap: 12px; }
+  .palette .btn { margin: 4px 0; }
+  .palette .btn.sel { outline: 2px solid rgba(118, 52, 210, .35) !important; outline-offset: 3px; }
+  .task { background: linear-gradient(to bottom right, #FCE6EE, #F8D9E4) !important; }
+  /* кнопка «Уроки» без обводки */
+  .home { border: 0 !important; }
+  /* отдача при нажатии: кнопка садится, верный ответ зеленеет, неверный розовеет */
+  .btn.opt:active, .tile:active { transform: scale(.96); }
+  .opt.yes { background: #c9f0d8 !important; box-shadow: 0 0 0 1.5px rgba(35, 160, 90, .55) !important; }
+  .opt.no { background: #fbe0e6 !important; }
+</style>
+</head>
+<body>
+
+<header>
+  <a class="home" href="index.html">← Уроки</a>
+  <div class="dots" id="dots"></div>
+</header>
+
+<main id="main">
+
+  <!-- 0. Знакомство -->
+  <section>
+    <h1><small>Урок чтения</small>Звуковые схемы</h1>
+    <div class="infog">
+      <div class="lrow">
+        <span class="pic-big">🧃</span>
+        <span class="arr">→</span>
+        <span class="lt b">с</span><span class="lt r">о</span><span class="lt b">к</span>
+      </div>
+      <p class="cap">Звуки — это клеточки</p>
+
+      <div class="dgbig"><span class="bl">с</span><span class="tr">о</span></div>
+      <p class="cap">Вместе звучат — одна клеточка, она делится пополам</p>
+
+      <div class="legend">
+        <div class="lpair">
+          <div><span class="lt b sm"></span> твёрдый</div>
+          <div><span class="lt g sm"></span> мягкий</div>
+        </div>
+        <div><span class="lt r sm"></span> гласный</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 1. Пример: жираф -->
+  <section>
+    <h1><small>Пример</small>Жираф</h1>
+    <div class="paper"><div class="schemes one" id="demo"></div></div>
+    <p>В слове <b>ЖИРАФ</b> пять звуков. Две клеточки со слиянием: <b class="k">ж</b> + <b class="r">ы</b> и <b class="k">р</b> + <b class="r">а</b>, и одна отдельная: <b class="k">ф</b>.</p>
+    <p class="note">Букву И после Ж пишем, а слышим [ы]. Ж всегда твёрдый.</p>
+  </section>
+
+  <!-- 2. Уровень 1: слияние и один звук -->
+  <section>
+    <h1><small>Уровень 1</small>Слияние и один звук</h1>
+    <p class="note">Раскрась клеточки. Сначала выбери цвет внизу, потом нажимай на половинку клеточки.</p>
+    <div class="paper"><div class="schemes" id="box1"></div></div>
+    <div class="palette" id="pal1">
+      <button class="btn sel" data-c="r" style="--c:#f7a3a6">гласный</button>
+      <button class="btn" data-c="b" style="--c:#a9bdf7">твёрдый согласный</button>
+      <button class="btn" data-c="g" style="--c:#9fdcb8">мягкий согласный</button>
+    </div>
+    <p class="task" id="hint1">🎨 Выбери цвет и нажимай на клеточки</p>
+  </section>
+
+  <!-- 3. Уровень 2: мягкие слияния -->
+  <section>
+    <h1><small>Уровень 2</small>Мягкие слияния</h1>
+    <p class="note">Е, Ё, И, Ю, Я делают согласный перед собой мягким. Ь — не звук, клеточки для него нет.</p>
+    <div class="paper"><div class="schemes" id="box2"></div></div>
+    <div class="palette" id="pal2">
+      <button class="btn sel" data-c="r" style="--c:#f7a3a6">гласный</button>
+      <button class="btn" data-c="b" style="--c:#a9bdf7">твёрдый согласный</button>
+      <button class="btn" data-c="g" style="--c:#9fdcb8">мягкий согласный</button>
+    </div>
+    <p class="task" id="hint2">🎨 Смотри, что стоит после согласной</p>
+  </section>
+
+  <!-- 4. Уровень 3а: два слияния -->
+  <section>
+    <h1><small>Уровень 3</small>Два слияния в слове</h1>
+    <p class="note">Слияний может быть несколько. Считай звуки, а не буквы.</p>
+    <div class="paper"><div class="schemes" id="box3"></div></div>
+    <div class="palette" id="pal3">
+      <button class="btn sel" data-c="r" style="--c:#f7a3a6">гласный</button>
+      <button class="btn" data-c="b" style="--c:#a9bdf7">твёрдый согласный</button>
+      <button class="btn" data-c="g" style="--c:#9fdcb8">мягкий согласный</button>
+    </div>
+    <p class="task" id="hint3">🎨 Раскрась обе схемы</p>
+  </section>
+
+  <!-- 5. Уровень 3б: самые длинные -->
+  <section>
+    <h1><small>Уровень 3</small>Самые длинные</h1>
+    <p class="note">Здесь слияния с мягкими согласными, а клеточка с ь — только одна согласная.</p>
+    <div class="paper"><div class="schemes" id="box4"></div></div>
+    <div class="palette" id="pal4">
+      <button class="btn sel" data-c="r" style="--c:#f7a3a6">гласный</button>
+      <button class="btn" data-c="b" style="--c:#a9bdf7">твёрдый согласный</button>
+      <button class="btn" data-c="g" style="--c:#9fdcb8">мягкий согласный</button>
+    </div>
+    <p class="task" id="hint4">🎨 Осталось последнее усилие</p>
+  </section>
+
+  <!-- 5б. Слоги -->
+  <section>
+    <h1><small>Слоги</small>Делим на слоги</h1>
+    <p class="note">В каждом слоге один гласный. Между слогами ставим чёрточку.</p>
+    <div class="paper"><div class="schemes" id="box5"></div></div>
+    <div class="palette" id="pal5">
+      <button class="btn sel" data-c="r" style="--c:#f7a3a6">гласный</button>
+      <button class="btn" data-c="b" style="--c:#a9bdf7">твёрдый согласный</button>
+      <button class="btn" data-c="g" style="--c:#9fdcb8">мягкий согласный</button>
+    </div>
+    <p class="task" id="hint5">🎨 Раскрась схемы. Чёрточка — граница слогов</p>
+  </section>
+
+  <!-- 5в. Ударение -->
+  <section>
+    <h1><small>Ударение</small>Ставим ударение</h1>
+    <p class="note">Ударение — самый сильный слог. Над ударным гласным ставим значок ˊ.</p>
+    <div class="paper"><div class="schemes" id="box6"></div></div>
+    <div class="palette" id="pal6">
+      <button class="btn sel" data-c="r" style="--c:#f7a3a6">гласный</button>
+      <button class="btn" data-c="b" style="--c:#a9bdf7">твёрдый согласный</button>
+      <button class="btn" data-c="g" style="--c:#9fdcb8">мягкий согласный</button>
+    </div>
+    <p class="task" id="hint6">🎨 Раскрась схемы и найди ударный слог</p>
+  </section>
+
+  <!-- 6. Запомни -->
+  <section>
+    <h1>Запомни</h1>
+    <div class="memo">
+      <div class="mc">
+        <div class="mini-merge"><span class="bl">с</span><span class="tr">о</span></div>
+        <p class="mcap">слияние</p>
+      </div>
+      <div class="mc">
+        <div class="row"><span class="chip g">е</span><span class="chip g">ё</span><span class="chip g">и</span><span class="chip g">ю</span><span class="chip g">я</span></div>
+        <p class="mcap">делают мягким</p>
+      </div>
+      <div class="mc">
+        <div class="row"><span class="chip no">ь</span></div>
+        <p class="mcap">не звук, клеточки нет</p>
+      </div>
+      <div class="mc">
+        <div class="row"><span class="mw">ко</span><span class="bar"></span><span class="mw">шка</span></div>
+        <p class="mcap">слог = один гласный</p>
+      </div>
+      <div class="mc wide">
+        <div class="row"><span class="mw">ко́шка</span></div>
+        <p class="mcap">ударение — самый сильный слог</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. Игра: тест со звёздочками -->
+  <section id="quiz">
+    <h1><small>Игра</small><span id="qTitle">Сколько звуков?</span></h1>
+    <div class="stars" id="qStars"></div>
+    <div class="paper qpaper" id="qPaper"></div>
+    <div class="opts" id="qAnswers"></div>
+  </section>
+
+</main>
+
+<footer>
+  <button class="btn" id="prev">← Назад</button>
+  <button class="btn main" id="next">Дальше →</button>
+</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+
+/* ---------- навигация ---------- */
+const pages = [...document.querySelectorAll('main section')];
+const dots = $('dots');
+let cur = 0;
+pages.forEach((_, i) => {
+  const b = document.createElement('button');
+  b.setAttribute('aria-label', 'Страница ' + (i + 1));
+  b.onclick = () => go(i);
+  dots.appendChild(b);
+});
+function go(i) {
+  cur = Math.max(0, Math.min(pages.length - 1, i));
+  pages.forEach((p, n) => p.classList.toggle('on', n === cur));
+  [...dots.children].forEach((d, n) => { d.className = n < cur ? 'done' : n === cur ? 'now' : ''; });
+  $('prev').style.visibility = cur ? 'visible' : 'hidden';
+  $('next').style.visibility = cur < pages.length - 1 ? 'visible' : 'hidden';
+  $('main').scrollTop = 0;
+  history.replaceState(null, '', '#' + cur);
+  if (pages[cur].id === 'quiz') startQuiz();
+  fit(true);
+}
+$('prev').onclick = () => go(cur - 1);
+$('next').onclick = () => go(cur + 1);
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') go(cur + 1);
+  if (e.key === 'ArrowLeft') go(cur - 1);
+});
+
+/* ---------- страница целиком в экран ---------- */
+const MIN_ZOOM = .6;
+let zoomNow = 1;
+function fit(reset) {
+  const s = pages[cur], m = $('main'), cs = getComputedStyle(m);
+  if (reset) zoomNow = 1;
+  s.style.zoom = 1;
+  const room = m.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+  const h = s.offsetHeight;
+  if (h > room) zoomNow = Math.min(zoomNow, Math.max(MIN_ZOOM, room / h));
+  s.style.zoom = zoomNow;
+}
+new MutationObserver(() => fit(false)).observe($('main'), { childList: true, subtree: true, characterData: true });
+addEventListener('resize', () => fit(true));
+
+/* ---------- схемы ----------
+   m — слияние: согласный (внизу слева) и гласный (вверху справа) в одной клеточке,
+   c — один звук в клеточке.
+   r — гласный, b — твёрдый согласный, g — мягкий согласный. */
+/* br — черта слогораздела после клеточки, st — ударный гласный (значок над клеточкой) */
+function drawScheme(s) {
+  const K = 64, TOP = 16, n = s.cells.length;
+  let h = '';
+  s.cells.forEach((c, i) => {
+    const x = 2 + i * K, y = TOP + 2;
+    if (c.m) {
+      h += `<polygon class="part" data-a="${c.m[0][1]}" points="${x},${y} ${x},${y + K} ${x + K},${y + K}"/><text x="${x + 19}" y="${y + 52}">${c.m[0][0]}</text>`;
+      h += `<polygon class="part" data-a="${c.m[1][1]}" points="${x},${y} ${x + K},${y} ${x + K},${y + K}"/><text x="${x + 45}" y="${y + 26}">${c.m[1][0]}</text>`;
+    } else {
+      h += `<rect class="part" data-a="${c.c[1]}" x="${x}" y="${y}" width="${K}" height="${K}"/><text x="${x + K / 2}" y="${y + 40}">${c.c[0]}</text>`;
+    }
+    if (c.st) {
+      const cx = c.m ? x + K * .6 : x + K / 2;
+      h += `<text class="acc" x="${cx}" y="${TOP - 2}" style="font-size:34px">ˊ</text>`;
+    }
+    if (c.br && i < n - 1) {
+      h += `<line class="brk" x1="${x + K}" y1="${TOP}" x2="${x + K}" y2="${TOP + K + 4}"/>`;
+    }
+  });
+  const d = document.createElement('div'); d.className = 'scheme';
+  d.innerHTML = `<div class="pic">${s.pic}</div><div class="word">${s.w}${s.note ? ' <small>' + s.note + '</small>' : ''}</div><svg viewBox="0 0 ${n * K + 4} ${K + TOP + 6}">${h}</svg>`;
+  return d;
+}
+
+/* собирает набор схем; preset — схема уже раскрашена (для примера) */
+function makeBox(boxId, words, palId, hintId, preset) {
+  const box = $(boxId);
+  words.forEach(s => box.appendChild(drawScheme(s)));
+  const parts = [...box.querySelectorAll('.part')];
+  if (preset) { parts.forEach(p => p.classList.add(p.dataset.a)); return; }
+
+  const pal = $(palId), hint = $(hintId);
+  let color = 'r', left = parts.length;
+  pal.querySelectorAll('button').forEach(b => b.onclick = () => {
+    color = b.dataset.c;
+    pal.querySelectorAll('button').forEach(x => x.classList.toggle('sel', x === b));
+  });
+  parts.forEach(p => p.addEventListener('pointerdown', () => {
+    if (p.dataset.ok) return;
+    if (p.dataset.a === color) {
+      p.classList.add(color); p.dataset.ok = 1; left--;
+      hint.textContent = left ? '🎨 Осталось клеточек: ' + left : '👍 Всё раскрашено!';
+    } else {
+      p.classList.remove('bad'); void p.getBoundingClientRect(); p.classList.add('bad');
+      hint.textContent = 'Послушай звук ещё раз и выбери другой цвет';
+    }
+  }));
+}
+
+/* ---------- данные ----------
+   [согласный, тип] и [гласный, тип] внутри m; тип: b — твёрдый, g — мягкий, r — гласный */
+const GIRAFFE = { pic: '🦒', w: 'жираф', cells: [{ m: [['ж', 'b'], ['ы', 'r']] }, { m: [['р', 'b'], ['а', 'r']] }, { c: ['ф', 'b'] }] };
+
+makeBox('demo', [GIRAFFE], null, null, true);
+
+makeBox('box1', [
+  { pic: '🧃', w: 'сок', cells: [{ m: [['с', 'b'], ['о', 'r']] }, { c: ['к', 'b'] }] },
+  { pic: '🏠', w: 'дом', cells: [{ m: [['д', 'b'], ['о', 'r']] }, { c: ['м', 'b'] }] },
+  { pic: '🐱', w: 'кот', cells: [{ m: [['к', 'b'], ['о', 'r']] }, { c: ['т', 'b'] }] },
+], 'pal1', 'hint1');
+
+makeBox('box2', [
+  { pic: '🖍️', w: 'мел', cells: [{ m: [['м', 'g'], ['е', 'r']] }, { c: ['л', 'b'] }] },
+  { pic: '🐴', w: 'конь', note: 'ь — не звук', cells: [{ m: [['к', 'b'], ['о', 'r']] }, { c: ['н', 'g'] }] },
+  { pic: '🍯', w: 'мёд', cells: [{ m: [['м', 'g'], ['о', 'r']] }, { c: ['т', 'b'] }] },
+], 'pal2', 'hint2');
+
+makeBox('box3', [
+  { pic: '🧸', w: 'мишка', cells: [{ m: [['м', 'g'], ['и', 'r']] }, { c: ['ш', 'b'] }, { m: [['к', 'b'], ['а', 'r']] }] },
+  { pic: '🐈', w: 'кошка', cells: [{ m: [['к', 'b'], ['о', 'r']] }, { c: ['ш', 'b'] }, { m: [['к', 'b'], ['а', 'r']] }] },
+], 'pal3', 'hint3');
+
+makeBox('box4', [
+  { pic: '🔵', w: 'пятно', cells: [{ m: [['п', 'g'], ['а', 'r']] }, { c: ['т', 'b'] }, { m: [['н', 'b'], ['о', 'r']] }] },
+  { pic: '✉️', w: 'письмо', note: 'ь — не звук', cells: [{ m: [['п', 'g'], ['и', 'r']] }, { c: ['с', 'g'] }, { m: [['м', 'b'], ['о', 'r']] }] },
+], 'pal4', 'hint4');
+
+makeBox('box5', [
+  { pic: '🐈', w: 'кошка', cells: [{ m: [['к', 'b'], ['о', 'r']], br: true }, { c: ['ш', 'b'] }, { m: [['к', 'b'], ['а', 'r']] }] },
+  { pic: '🧸', w: 'мишка', cells: [{ m: [['м', 'g'], ['и', 'r']], br: true }, { c: ['ш', 'b'] }, { m: [['к', 'b'], ['а', 'r']] }] },
+  { pic: '🦒', w: 'жираф', cells: [{ m: [['ж', 'b'], ['ы', 'r']], br: true }, { m: [['р', 'b'], ['а', 'r']] }, { c: ['ф', 'b'] }] },
+], 'pal5', 'hint5');
+
+makeBox('box6', [
+  { pic: '🐈', w: 'кошка', cells: [{ m: [['к', 'b'], ['о', 'r'], ], br: true, st: true }, { c: ['ш', 'b'] }, { m: [['к', 'b'], ['а', 'r']] }] },
+  { pic: '🔵', w: 'пятно', cells: [{ m: [['п', 'g'], ['а', 'r']], br: false }, { c: ['т', 'b'], br: true }, { m: [['н', 'b'], ['о', 'r']], st: true }] },
+], 'pal6', 'hint6');
+
+/* ---------- тест: звёздочки за ответ с первого раза ---------- */
+const SQ = (cls) => `<span class="sq ${cls}"></span>`;
+const MERGE = (l, u) => `<span class="dg" style="--l:${l};--u:${u}"></span>`;
+const BLUE = '#a9bdf7', RED = '#f7a3a6';
+const QUIZ = [
+  { q: 'Сколько звуков в слове «кошка»?', pic: '<div class="big">кошка</div>', a: '5', opts: ['3', '4', '5'] },
+  { q: 'Сколько слияний в слове «мишка»?', pic: '<div class="big">мишка</div>', a: '2', opts: ['1', '2', '3'] },
+  { q: 'Какого цвета гласный звук?', pic: '<div class="big">а</div>', a: 'красный', opts: ['красный', 'синий', 'зелёный'] },
+  { q: 'Какая схема у слова «сок»?', pic: '<div class="big">сок</div>', a: 'B', opts: [
+      { v: 'A', h: MERGE(RED, BLUE) + SQ('b') },
+      { v: 'B', h: MERGE(BLUE, RED) + SQ('b') },
+      { v: 'C', h: SQ('r') + SQ('b') + SQ('b') }] },
+  { q: 'Какой согласный в слове «мел» мягкий?', pic: '<div class="big">мел</div>', a: 'М', opts: ['М', 'Л', 'Оба'] },
+  { q: 'Какой слог ударный в слове «кошка»?', pic: '<div class="big">кошка</div>', a: 'ко', opts: ['ко', 'шка'] },
+  { q: 'Какой слог ударный в слове «пятно»?', pic: '<div class="big">пятно</div>', a: 'но', opts: ['пят', 'но'] },
+  { q: 'Сколько слогов в слове «жираф»?', pic: '<div class="big">жираф</div>', a: '2', opts: ['1', '2', '3'] },
+];
+let qi = 0, stars = 0, firstTry = true;
+function startQuiz() { qi = 0; stars = 0; showQ(); }
+function showQ() {
+  const box = $('qAnswers'); box.innerHTML = '';
+  $('qStars').textContent = '⭐'.repeat(stars);
+  if (qi >= QUIZ.length) {
+    $('qTitle').textContent = 'Все схемы знакомы!';
+    $('qPaper').innerHTML = '<p>Звёздочек: ' + stars + ' из ' + QUIZ.length + '</p><p class="note">Урок пройден</p>';
+    const b = document.createElement('button'); b.className = 'btn main'; b.textContent = 'Сыграть ещё раз'; b.onclick = startQuiz; box.appendChild(b);
+    return;
+  }
+  const t = QUIZ[qi]; firstTry = true;
+  $('qTitle').textContent = t.q;
+  $('qPaper').innerHTML = t.pic;
+  t.opts.forEach(o => {
+    const v = typeof o === 'string' ? o : o.v;
+    const b = document.createElement('button'); b.className = 'btn opt';
+    if (typeof o === 'string') b.textContent = o;
+    else b.innerHTML = '<span class="sqs">' + o.h + '</span>';
+    b.onclick = () => {
+      if (v === t.a) {
+        b.classList.add('yes');
+        [...box.children].forEach(x => x.disabled = true); b.disabled = false;
+        if (firstTry) stars++;
+        $('qStars').textContent = '⭐'.repeat(stars);
+        setTimeout(() => { qi++; showQ(); }, 1100);
+      } else { firstTry = false; b.classList.add('no'); b.disabled = true; }
+    };
+    box.appendChild(b);
+  });
+}
+
+go(parseInt(location.hash.slice(1)) || 0);
+</script>
+</body>
+</html>

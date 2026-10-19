@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Звонкие и глухие</title>
+<style>
+  :root {
+    --paper: #fdfcf7;
+    --grid: #d5e3f3;
+    --ink: #1d2540;
+    --soft: #5b6480;
+    --blue: #7634D2;
+    --red: #FFD500;
+    --green: #23a05a;
+    --yellow: #FFD500;
+    --bg: #FBF0F3;
+    --card: #ffffff;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    font-family: "Nunito", ui-rounded, system-ui, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    -webkit-user-select: none; user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  header { padding: 10px 16px 6px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; }
+  .home {
+    justify-self: start; flex: none; display: inline-flex; align-items: center; min-height: 40px; padding: 6px 14px;
+    border-radius: 14px; background: #fff; color: var(--ink); text-decoration: none;
+    font-weight: 700; font-size: 18px; box-shadow: 0 4px 14px rgba(181, 112, 124, .10); white-space: nowrap;
+  }
+  .home:active { transform: translateY(2px); box-shadow: 0 1px 4px rgba(181, 112, 124, .12); }
+  .dots { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+  .dots button {
+    width: 18px; height: 18px; border-radius: 50%; border: 3px solid #b9c6de;
+    background: #fff; padding: 0; cursor: pointer; transition: transform .15s;
+  }
+  .dots button.done { background: var(--blue); border-color: var(--blue); }
+  .dots button.now { background: var(--yellow); border-color: var(--ink); transform: scale(1.35); }
+
+  main { flex: 1; overflow-y: auto; padding: 8px 16px 16px; }
+  section { display: none; max-width: 820px; margin: 0 auto; text-align: center; }
+  section.on { display: flow-root; animation: appear .35s ease-out; }
+  @keyframes appear { from { opacity: 0; transform: translateY(10px); } }
+
+  h1 { font-size: clamp(30px, 5.2vw, 52px); margin: 6px 0 8px; line-height: 1.1; }
+  h1 small { display: block; font-size: .45em; color: var(--soft); font-weight: 600; margin-bottom: 4px; }
+  p { font-size: clamp(21px, 3vw, 30px); line-height: 1.35; margin: 8px auto; max-width: 22em; }
+  p.task {
+    display: inline-block; background: #E2F3EC; border-radius: 16px; padding: 8px 18px;
+    font-size: clamp(18px, 2.4vw, 24px);
+  }
+  p.note { font-size: clamp(17px, 2.1vw, 22px); color: var(--soft); max-width: 30em; }
+  .cap { font-size: 22px; color: var(--soft); margin: 4px auto; font-weight: 700; }
+  b.k { color: var(--blue); }
+  b.r { color: var(--blue); }
+  b.g { color: var(--green); }
+
+  .paper {
+    max-width: 720px; margin: 12px auto; border-radius: 18px; padding: 16px;
+    background-color: var(--paper);
+    background-image:
+      linear-gradient(var(--grid) 1.5px, transparent 1.5px),
+      linear-gradient(90deg, var(--grid) 1.5px, transparent 1.5px);
+    background-size: 28px 28px;
+    box-shadow: 0 2px 0 #c9d6ea, 0 10px 24px rgba(40, 70, 140, .12);
+  }
+
+  .btn {
+    font: inherit; font-weight: 700; font-size: clamp(18px, 2.4vw, 24px);
+    border: 0; border-radius: 16px; padding: 12px 22px; margin: 4px; cursor: pointer;
+    background: #fff; color: var(--ink); box-shadow: 0 4px 14px rgba(181, 112, 124, .10);
+  }
+  .btn:active { transform: translateY(2px); box-shadow: 0 1px 4px rgba(181, 112, 124, .12); }
+  .btn.main { background: var(--blue); color: #fff; box-shadow: 0 3px 0 #7634D2; }
+  .btn:disabled { cursor: default; }
+
+  /* карточки-звуки */
+  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; max-width: 640px; margin: 12px auto; }
+  .tile {
+    font: inherit; font-size: clamp(34px, 6vw, 50px); font-weight: 800; color: var(--ink);
+    border: 0; border-radius: 18px; padding: 14px 4px; background: #fff; box-shadow: 0 4px 14px rgba(181, 112, 124, .10); cursor: pointer;
+  }
+  .pic-img { display: block; width: min(100%, 420px); height: auto; margin: 8px auto; }
+  .tile.sel { outline: 5px solid var(--yellow); }
+  .tile.ok { background: #c9f0d8; box-shadow: 0 3px 0 var(--green); color: var(--green); }
+  .tile.nope { animation: shake .35s; }
+  .tile.hide { visibility: hidden; }
+  @keyframes shake { 25% { translate: -6px 0; } 75% { translate: 6px 0; } }
+
+  /* волны — звенит горлышко */
+  .throat { position: relative; display: inline-block; font-size: clamp(90px, 18vw, 130px); font-weight: 800; line-height: 1; }
+  .waves { position: absolute; right: -28px; top: 26%; font-size: 36px; color: var(--blue); opacity: 0; }
+  .waves.on { animation: ring 1s ease-in-out infinite; opacity: 1; }
+  @keyframes ring { 50% { opacity: .2; transform: translateX(6px); } }
+
+  .cards2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; max-width: 640px; margin: 14px auto; }
+  .card {
+    font: inherit; color: var(--ink); border: 0; cursor: pointer; background: var(--card); border-radius: 22px;
+    padding: 18px 10px; box-shadow: 0 4px 14px rgba(181, 112, 124, .10);
+  }
+  .card .big { font-size: clamp(60px, 12vw, 96px); font-weight: 800; line-height: 1; }
+  .card .say { font-size: 22px; font-weight: 700; margin-top: 8px; min-height: 1.4em; }
+
+  /* запомни */
+  .memo { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; max-width: 640px; margin: 12px auto; }
+  .mc { background: #fff; border-radius: 18px; padding: 14px 8px 10px; box-shadow: 0 4px 14px rgba(181, 112, 124, .10); }
+  .mc.wide { grid-column: 1 / -1; }
+  .mc .em { font-size: 44px; line-height: 1.1; }
+  .mc .word { font-size: clamp(24px, 4vw, 34px); font-weight: 800; }
+  .mcap { font-size: 20px; color: var(--soft); margin: 6px 0 0; font-weight: 600; }
+
+  /* табло для сортировки */
+  .bins { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; max-width: 560px; margin: 12px auto; }
+  .bin {
+    font: inherit; border: 0; cursor: pointer; border-radius: 22px; padding: 14px 8px 16px; background: #fff; box-shadow: 0 4px 14px rgba(181, 112, 124, .10);
+    color: var(--ink);
+  }
+  .tile.drag { position: fixed; z-index: 50; pointer-events: none; margin: 0; transform: rotate(-4deg);
+    box-shadow: 0 14px 24px rgba(40, 60, 120, .28); touch-action: none; }
+  .tile { touch-action: none; cursor: grab; }
+  .bin { min-height: 150px; }
+  .drop { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; min-height: 50px; margin-top: 10px; }
+  .drop .tile { width: auto; min-width: 54px; padding: 6px 12px; font-size: clamp(26px, 4vw, 34px); box-shadow: 0 3px 10px rgba(181, 112, 124, .12); }
+  .bin .lbl { font-size: clamp(20px, 3vw, 26px); font-weight: 800; }
+  .bin .ex { font-size: 18px; color: var(--soft); font-weight: 600; margin-top: 4px; }
+  .bin.v { background: #d9e6ff; }
+  .bin.d { background: #e4e8f1; }
+
+  .stars { font-size: clamp(28px, 5vw, 44px); letter-spacing: 4px; min-height: 1.3em; }
+  .qpaper { min-height: 160px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .qpaper p { margin: 6px auto; }
+  .opts { display: flex; flex-direction: column; align-items: center; gap: 10px; margin: 14px 0; }
+  .opt { min-width: 220px; }
+  #quiz .opt { font-size: clamp(30px, 7vw, 40px); padding: 14px 26px; }
+  #quiz .qpaper .big { font-size: clamp(90px, 22vw, 150px); }
+  .opt.yes { background: #c9f0d8; box-shadow: 0 3px 0 var(--green); }
+  .opt.no { animation: shake .35s; }
+
+  footer {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    padding: 10px 16px calc(12px + env(safe-area-inset-bottom)); background: #fff; box-shadow: 0 -2px 12px rgba(40, 70, 140, .1);
+  }
+  footer .btn { margin: 0; }
+  footer .btn.main { padding-left: 34px; padding-right: 34px; }
+  /* телефон */
+  body, button { touch-action: manipulation; }
+  @media (max-width: 560px) {
+    header { padding: 8px 12px 4px; }
+    .home { font-size: 16px; padding: 6px 12px; }
+    .dots { gap: 6px; }
+    .dots button { width: 15px; height: 15px; border-width: 2px; }
+    main { padding: 6px 14px 14px; }
+    h1 { font-size: 30px; }
+    p { font-size: 20px; }
+    p.task { font-size: 17px; padding: 8px 14px; }
+    .tiles { grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .opt { min-width: 0; width: 100%; max-width: 300px; }
+    footer { padding: 8px 12px calc(10px + env(safe-area-inset-bottom)); }
+    footer .btn { min-height: 52px; padding: 10px 16px; font-size: 20px; }
+    footer .btn.main { flex: 1; max-width: 220px; }
+  }
+  @media (prefers-reduced-motion: reduce) { section.on, .tile.nope, .opt.no, .waves.on { animation: none !important; } }
+  /* safe area: одинаковые поля слева и справа, навбар выше системной полосы */
+  body { padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left); }
+  footer { padding-bottom: calc(12px + env(safe-area-inset-bottom)) !important; }
+  /* фон слегка розовый; плашки белые с небольшой прозрачностью */
+  body { background: #FEF9FB !important; }
+  .task, .rules div, .mc, .card, .bin:not(.v):not(.d) {
+    background: linear-gradient(to bottom right, rgba(255, 255, 255, .95), rgba(255, 255, 255, .55)) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), 0 10px 30px rgba(181, 112, 124, .10) !important;
+    border: 1.5px solid rgba(255, 255, 255, .9);
+    -webkit-backdrop-filter: blur(14px) saturate(1.3);
+    backdrop-filter: blur(14px) saturate(1.3);
+  }
+  .rules div { border-left: 8px solid var(--yellow); }
+  /* CTA: голубое стекло, градиент из цвета иконки */
+  .btn.main {
+    background: linear-gradient(to bottom right, rgba(47, 124, 240, .98), rgba(47, 124, 240, .82)) !important;
+    color: #fff !important;
+    border: 1.5px solid rgba(255, 255, 255, .9);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5) !important;
+    -webkit-backdrop-filter: blur(14px) saturate(1.3);
+    backdrop-filter: blur(14px) saturate(1.3);
+  }
+  /* кнопки «Уроки» и «Назад»: без синей обводки, белое стекло */
+  .home, .btn:not(.main) {
+    background: rgba(255, 255, 255, .85) !important;
+    border: 1.5px solid rgba(255, 255, 255, .9);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), 0 4px 14px rgba(181, 112, 124, .10) !important;
+  }
+  /* контраст второстепенных кнопок: нижняя панель тонированная, рамка фиолетовая */
+  footer { background: rgba(253, 246, 249, .9) !important; }
+  .home, .btn:not(.main) { border: 1.5px solid rgba(118, 52, 210, .28) !important; }
+  /* палитра: больше воздуха, мягкое кольцо у выбранного; информационная плашка чуть розовее */
+  .palette { gap: 14px; row-gap: 12px; }
+  .palette .btn { margin: 4px 0; }
+  .palette .btn.sel { outline: 2px solid rgba(118, 52, 210, .35) !important; outline-offset: 3px; }
+  .task { background: linear-gradient(to bottom right, #FCE6EE, #F8D9E4) !important; }
+  /* кнопка «Уроки» без обводки */
+  .home { border: 0 !important; }
+  /* отдача при нажатии: кнопка садится, верный ответ зеленеет, неверный розовеет */
+  .btn.opt:active, .tile:active { transform: scale(.96); }
+  .opt.yes { background: #c9f0d8 !important; box-shadow: 0 0 0 1.5px rgba(35, 160, 90, .55) !important; }
+  .opt.no { background: #fbe0e6 !important; }
+</style>
+</head>
+<body>
+
+<header>
+  <a class="home" href="index.html">← Уроки</a>
+  <div class="dots" id="dots"></div>
+</header>
+
+<main id="main">
+
+  <!-- 1. Проверь горлышко -->
+  <section>
+    <h1><small>Урок чтения</small>Звонкие и глухие</h1>
+    <img class="pic-img" src="img/zvonkost.png" alt="Как проверить звонкость: скажи З-З-З, горлышко дрожит, звонкий; скажи С-С-С, не дрожит, глухой">
+    <p class="note">Согласный звонкий — горлышко звенит. Глухой — горлышко молчит. Нажми на букву и проверь.</p>
+    <div class="cards2">
+      <button class="card" id="chkZ"><div class="big">З</div><div class="say" id="sayZ">нажми</div></button>
+      <button class="card" id="chkS"><div class="big">С</div><div class="say" id="sayS">нажми</div></button>
+    </div>
+    <p class="task" id="hint1">👆 Нажимай на буквы по очереди</p>
+  </section>
+
+  <!-- 1б. Пары: картинка -->
+  <section>
+    <h1><small>Пары</small>Звонкие и глухие</h1>
+    <img class="pic-img" src="img/pary.png" alt="Парные звонкие и глухие: Б-П, В-Ф, Г-К, Д-Т, Ж-Ш, З-С">
+  </section>
+
+  <!-- 2. Пары -->
+  <section>
+    <h1><small>Игра 1</small>Найди пару</h1>
+    <div class="tiles" id="pairs"></div>
+  </section>
+
+  <!-- 3. Непарные звонкие -->
+  <section>
+    <img class="pic-img" src="img/limonny-ray.png" alt="Непарные звонкие: лимонный рай, буквы Й, Л, М, Н, Р">
+    <div class="tiles" style="grid-template-columns:repeat(5,1fr)">
+      <div class="tile" style="cursor:default">Й</div>
+      <div class="tile" style="cursor:default">Л</div>
+      <div class="tile" style="cursor:default">М</div>
+      <div class="tile" style="cursor:default">Н</div>
+      <div class="tile" style="cursor:default">Р</div>
+    </div>
+    <p class="cap">Звонкие, и пары им не нашлось</p>
+  </section>
+
+  <!-- 4. Непарные глухие -->
+  <section>
+    <img class="pic-img" src="img/hochu-shuchyu.png" alt="Непарные глухие: хочу щучью пиццу, буквы Х, Ц, Ч, Щ">
+    <div class="tiles" style="grid-template-columns:repeat(4,1fr)">
+      <div class="tile" style="cursor:default">Х</div>
+      <div class="tile" style="cursor:default">Ц</div>
+      <div class="tile" style="cursor:default">Ч</div>
+      <div class="tile" style="cursor:default">Щ</div>
+    </div>
+    <p class="cap">Глухие, и пары им тоже не нашлось</p>
+  </section>
+
+  <!-- 5. Сортировка -->
+  <section>
+    <h1><small>Игра 2</small>Звонкий или глухой?</h1>
+    <p class="note">Перетащи букву в нужную корзинку.</p>
+    <div class="tiles" id="sortTiles"></div>
+    <div class="bins">
+      <div class="bin v" data-v="z"><div class="lbl">звонкие</div><div class="ex">горлышко звенит</div><div class="drop"></div></div>
+      <div class="bin d" data-v="g"><div class="lbl">глухие</div><div class="ex">горлышко молчит</div><div class="drop"></div></div>
+    </div>
+    <p class="task" id="hintS">✋ Тащи букву пальцем</p>
+  </section>
+
+  <!-- 6. Запомни -->
+  <section>
+    <h1>Запомни</h1>
+    <img class="pic-img" src="img/zapomni-2.png" alt="Парные и непарные согласные, как проверить звонкость">
+  </section>
+
+  <!-- 7. Игра: тест со звёздочками -->
+  <section id="quiz">
+    <h1><small>Игра</small><span id="qTitle">Какой звук парный к З?</span></h1>
+    <div class="stars" id="qStars"></div>
+    <div class="paper qpaper" id="qPaper"></div>
+    <div class="opts" id="qAnswers"></div>
+  </section>
+
+</main>
+
+<footer>
+  <button class="btn" id="prev">← Назад</button>
+  <button class="btn main" id="next">Дальше →</button>
+</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+
+/* ---------- навигация ---------- */
+const pages = [...document.querySelectorAll('main section')];
+const dots = $('dots');
+let cur = 0;
+pages.forEach((_, i) => {
+  const b = document.createElement('button');
+  b.setAttribute('aria-label', 'Страница ' + (i + 1));
+  b.onclick = () => go(i);
+  dots.appendChild(b);
+});
+function go(i) {
+  cur = Math.max(0, Math.min(pages.length - 1, i));
+  pages.forEach((p, n) => p.classList.toggle('on', n === cur));
+  [...dots.children].forEach((d, n) => { d.className = n < cur ? 'done' : n === cur ? 'now' : ''; });
+  $('prev').style.visibility = cur ? 'visible' : 'hidden';
+  $('next').style.visibility = cur < pages.length - 1 ? 'visible' : 'hidden';
+  $('main').scrollTop = 0;
+  history.replaceState(null, '', '#' + cur);
+  if (pages[cur].id === 'quiz') startQuiz();
+  fit(true);
+}
+$('prev').onclick = () => go(cur - 1);
+$('next').onclick = () => go(cur + 1);
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') go(cur + 1);
+  if (e.key === 'ArrowLeft') go(cur - 1);
+});
+
+/* ---------- страница целиком в экран ---------- */
+const MIN_ZOOM = .6;
+let zoomNow = 1;
+function fit(reset) {
+  const s = pages[cur], m = $('main'), cs = getComputedStyle(m);
+  if (reset) zoomNow = 1;
+  s.style.zoom = 1;
+  const room = m.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+  const h = s.offsetHeight;
+  if (h > room) zoomNow = Math.min(zoomNow, Math.max(MIN_ZOOM, room / h));
+  s.style.zoom = zoomNow;
+}
+new MutationObserver(() => fit(false)).observe($('main'), { childList: true, subtree: true, characterData: true });
+addEventListener('resize', () => fit(true));
+
+/* ---------- 1. проверь горлышко ---------- */
+let seenZ = false, seenS = false;
+function checkDone() {
+  if (seenZ && seenS) $('hint1').textContent = '👍 Звенит — звонкий. Молчит — глухой!';
+}
+$('chkZ').onclick = () => {
+  $('sayZ').textContent = 'горлышко звенит → звонкий';
+  document.querySelector('#chkZ .waves')?.remove();
+  seenZ = true; checkDone();
+};
+$('chkS').onclick = () => {
+  $('sayS').textContent = 'горлышко молчит → глухой';
+  seenS = true; checkDone();
+};
+
+/* ---------- 2. пары ---------- */
+const PAIRS = [['Б', 'П'], ['В', 'Ф'], ['Г', 'К'], ['Д', 'Т'], ['Ж', 'Ш'], ['З', 'С']];
+const partner = {};
+PAIRS.forEach(([a, b]) => { partner[a] = b; partner[b] = a; });
+let pairSel = null, pairLeft = PAIRS.length;
+const pairTiles = PAIRS.flat().sort(() => Math.random() - .5);
+pairTiles.forEach(l => {
+  const t = document.createElement('button'); t.className = 'tile'; t.textContent = l;
+  t.onclick = () => {
+    if (t.classList.contains('ok') || t === pairSel) return;
+    if (!pairSel) { pairSel = t; t.classList.add('sel'); return; }
+    const first = pairSel;
+    pairSel.classList.remove('sel');
+    pairSel = null;
+    if (partner[first.textContent] === l) {
+      first.classList.add('ok'); t.classList.add('ok');
+      pairLeft--;
+    } else {
+      [first, t].forEach(x => { x.classList.remove('nope'); void x.offsetWidth; x.classList.add('nope'); });
+      setTimeout(() => [first, t].forEach(x => x.classList.remove('nope')), 400);
+    }
+  };
+  $('pairs').appendChild(t);
+});
+
+/* ---------- 5. сортировка: перетаскивание ---------- */
+const SORT = [
+  { l: 'Б', v: 'z' }, { l: 'Ж', v: 'z' }, { l: 'Л', v: 'z' }, { l: 'М', v: 'z' },
+  { l: 'Т', v: 'g' }, { l: 'Ч', v: 'g' }, { l: 'С', v: 'g' }, { l: 'Ф', v: 'g' },
+];
+let sortLeft = SORT.length;
+SORT.sort(() => Math.random() - .5).forEach(it => {
+  const t = document.createElement('div'); t.className = 'tile'; t.textContent = it.l; t.dataset.v = it.v;
+  t.onpointerdown = e => startDrag(e, t);
+  $('sortTiles').appendChild(t);
+});
+function startDrag(e, t) {
+  if (t.classList.contains('ok')) return;
+  e.preventDefault();
+  const r = t.getBoundingClientRect();
+  const home = { parent: t.parentNode, next: t.nextSibling };
+  const dx = e.clientX - r.left, dy = e.clientY - r.top;
+  const sx = e.clientX, sy = e.clientY;
+  let moved = false;
+  t.setPointerCapture(e.pointerId);
+  const place = (x, y) => { t.style.left = (x - dx) + 'px'; t.style.top = (y - dy) + 'px'; };
+  t.style.width = r.width + 'px'; t.style.height = r.height + 'px';
+  t.classList.add('drag');
+  place(e.clientX, e.clientY);
+  const move = ev => {
+    if (!moved && Math.hypot(ev.clientX - sx, ev.clientY - sy) > 6) moved = true;
+    place(ev.clientX, ev.clientY);
+  };
+  const up = ev => {
+    t.removeEventListener('pointermove', move);
+    t.removeEventListener('pointerup', up);
+    t.removeEventListener('pointercancel', up);
+    t.classList.remove('drag');
+    t.style.width = ''; t.style.height = ''; t.style.left = ''; t.style.top = '';
+    const bin = moved ? document.elementFromPoint(ev.clientX, ev.clientY)?.closest('.bin') : null;
+    if (bin && bin.dataset.v === t.dataset.v) {
+      t.onpointerdown = null;
+      t.classList.add('ok');
+      bin.querySelector('.drop').appendChild(t);
+      sortLeft--;
+      $('hintS').textContent = sortLeft ? 'Верно! Осталось букв: ' + sortLeft : '👍 Все буквы на местах!';
+      return;
+    }
+    home.parent.insertBefore(t, home.next);
+    if (moved) {
+      t.classList.remove('nope'); void t.offsetWidth; t.classList.add('nope');
+      setTimeout(() => t.classList.remove('nope'), 400);
+      $('hintS').textContent = 'Не туда. Горлышко подскажет!';
+    }
+  };
+  t.addEventListener('pointermove', move);
+  t.addEventListener('pointerup', up);
+  t.addEventListener('pointercancel', up);
+}
+
+/* ---------- 7. игра со звёздочками ---------- */
+const QUIZ = [
+  { q: 'Какой звук парный к З?', pic: '<div class="big">З</div>', a: 'С', opts: ['С', 'Ш', 'Ц'] },
+  { q: 'Какой звук не имеет пары?', pic: '<div class="big">🍋</div>', a: 'Л', opts: ['Б', 'Д', 'Л'] },
+  { q: 'Какой звук глухой?', pic: '<div class="big">🤫</div>', a: 'П', opts: ['Б', 'П', 'Ж'] },
+  { q: 'Скажи Ж-Ж-Ж. Горлышко звенит?', pic: '<div class="big">Ж</div>', a: 'звонкий', opts: ['звонкий', 'глухой'] },
+  { q: 'Какой глухой звук без пары?', pic: '<div class="big">🍕</div>', a: 'Ц', opts: ['Ц', 'Р', 'М'] },
+  { q: 'Какой звонкий звук без пары?', pic: '<div class="big">🌴</div>', a: 'Р', opts: ['Х', 'Ч', 'Р'] },
+];
+let qi = 0, stars = 0, firstTry = true;
+function startQuiz() { qi = 0; stars = 0; showQ(); }
+function showQ() {
+  const box = $('qAnswers'); box.innerHTML = '';
+  $('qStars').textContent = '⭐'.repeat(stars);
+  if (qi >= QUIZ.length) {
+    $('qTitle').textContent = 'Все звуки знакомы!';
+    $('qPaper').innerHTML = '<p>Звёздочек: ' + stars + ' из ' + QUIZ.length + '</p><p class="note">Урок пройден</p>';
+    const b = document.createElement('button'); b.className = 'btn main'; b.textContent = 'Сыграть ещё раз'; b.onclick = startQuiz; box.appendChild(b);
+    return;
+  }
+  const t = QUIZ[qi]; firstTry = true;
+  $('qTitle').textContent = t.q;
+  $('qPaper').innerHTML = t.pic;
+  t.opts.forEach(name => {
+    const b = document.createElement('button'); b.className = 'btn opt'; b.textContent = name;
+    b.onclick = () => {
+      if (name === t.a) {
+        b.classList.add('yes');
+        [...box.children].forEach(x => x.disabled = true); b.disabled = false;
+        if (firstTry) stars++;
+        $('qStars').textContent = '⭐'.repeat(stars);
+        setTimeout(() => { qi++; showQ(); }, 1100);
+      } else {
+        firstTry = false;
+        b.classList.remove('no'); void b.offsetWidth; b.classList.add('no');
+        setTimeout(() => b.classList.remove('no'), 400);
+      }
+    };
+    box.appendChild(b);
+  });
+}
+
+go(parseInt(location.hash.slice(1)) || 0);
+</script>
+</body>
+</html>
