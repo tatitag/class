@@ -19,7 +19,6 @@
     --yellow: #FFD500;
     --bg: #FBF0F3;
     --card: #ffffff;
-    --ball: 58px;
   }
   * { box-sizing: border-box; }
   html, body { height: 100%; margin: 0; }
@@ -86,17 +85,7 @@
   .tabs .btn { width: 2.6em; padding: 10px 0; margin: 0; font-size: clamp(22px, 3vw, 30px); }
   .tabs .btn.sel { background: var(--yellow); box-shadow: 0 3px 0 #c9971a; }
 
-  /* кружки: в один ряд, сжимаются, если не влезают */
   .row { display: flex; justify-content: center; align-items: center; gap: clamp(3px, 1vw, 10px); min-height: 64px; }
-  .ball {
-    flex: 0 1 var(--ball); min-width: 0; aspect-ratio: 1; border-radius: 50%; border: 3px solid var(--ink);
-    background: var(--blue); padding: 0; transition: background .2s, margin .2s;
-  }
-  button.ball { cursor: pointer; }
-  .ball.b { background: var(--red); }
-  .ball.gap { margin-right: clamp(12px, 3vw, 32px); }
-  .ball.pop { animation: pop .3s ease-out; }
-  @keyframes pop { from { transform: scale(0); } }
   .big { font-size: clamp(34px, 6.4vw, 60px); font-weight: 800; margin: 10px 0 0; line-height: 1.1; }
   /* ответы */
   .answers { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 6px; }
@@ -121,20 +110,22 @@
   .lines .slot { display: inline-block; min-width: 1.5em; border-radius: 12px; background: #fff; border: 3px dashed var(--blue); line-height: 1.05; }
   .lines .ok { color: var(--green); }
   .lines .row { margin-top: 10px; }
-  .ball.off { opacity: .3; background: repeating-linear-gradient(45deg, #fff 0 5px, var(--ink) 5px 8px); }
   .tabs.range .btn { width: auto; padding: 8px 16px; font-size: clamp(17px, 2.2vw, 22px); }
   .tabs.range .vis { display: inline-flex; align-items: center; gap: 8px; margin-left: 8px; }
   .vis i { width: 38px; height: 22px; border-radius: 11px; background: #cfc6da; padding: 3px; transition: background .15s; }
   .vis i::before { content: ''; display: block; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform .15s; }
   .vis[aria-checked="true"] i { background: var(--blue); }
   .vis[aria-checked="true"] i::before { transform: translateX(16px); }
+  .scale { display: block; width: 100%; max-width: 500px; }
+  .scale text { font-size: 28px; font-weight: 800; text-anchor: middle; fill: var(--ink); }
+  .scale .jump { fill: #1F62C9; }
+  .lines .row { min-height: 134px; }
   .bar { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; margin: 8px 0; min-height: 22px; }
   .bar i { width: 22px; height: 22px; line-height: 22px; font-size: 18px; font-style: normal; border-radius: 50%; background: #efe4ee; }
   .bar i.star { background: none; } .bar i.was { background: #b9c6de; } .bar i.now { box-shadow: 0 0 0 3px var(--yellow); }
   /* телефон */
   body, button { touch-action: manipulation; }
   @media (max-width: 560px) {
-    :root { --ball: 38px; }
     header { padding: 8px 12px 4px; }
     .home { font-size: 16px; padding: 6px 12px; }
     .dots { gap: 6px; }
@@ -151,15 +142,15 @@
     .tabs { gap: 5px; }
     .tabs.range .btn { padding: 10px 11px; font-size: 16px; white-space: nowrap; }
     .tabs.range .vis { margin-left: 4px; gap: 6px; }
+    .lines .row { min-height: 90px; }
     .row { min-height: 44px; }
-    .ball { border-width: 2px; }
     .big { font-size: 34px; }
     /* десять ответов: два ряда по пять */
     .answers { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 8px; }
     .answers .btn { width: auto; padding: 12px 0; font-size: 26px; }
     .answers .btn.main { font-size: 20px; }
   }
-  @media (prefers-reduced-motion: reduce) { section.on, .pop, .no { animation: none !important; } }
+  @media (prefers-reduced-motion: reduce) { section.on, .no { animation: none !important; } }
   /* safe area: одинаковые поля слева и справа, навбар выше системной полосы */
   body { padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left); }
   footer { padding-bottom: calc(12px + env(safe-area-inset-bottom)) !important; }
@@ -293,9 +284,9 @@ addEventListener('resize', () => fit(true));
 // Пара чисел (3 и 4 — это 7) хранится один раз, отдельно плюс и отдельно минус, уровень 0–3.
 // Быстро и с первого раза — уровень растёт; ошибка — падает до нуля; медленно, но верно — не растёт выше 1.
 const FAST = 5000, TOP = 3, WEIGHT = [6, 4, 2, 1], KEY = 'plus-minus-10';
-let shownAt = Date.now(), know = {}, max = 10, vis = false;
-try { const d = JSON.parse(localStorage.getItem(KEY)) || {}; max = [5, 7, 10].includes(d.max) ? d.max : 10; vis = d.vis === true; } catch (e) {}
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ max, vis })); } catch (e) {} };
+let shownAt = Date.now(), know = {}, max = 10, vis = true;
+try { const d = JSON.parse(localStorage.getItem(KEY)) || {}; max = [5, 7, 10].includes(d.max) ? d.max : 10; vis = d.scale !== false; } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ max, scale: vis })); } catch (e) {} };
 const id = (t, op) => t.n + ':' + Math.min(t.a, t.b) + op;
 const level = (t, op) => know[id(t, op)] || 0;
 function mark(t, op, first, ms, canGrow) {
@@ -318,16 +309,25 @@ function pick(recent) {
 }
 
 /* ---------- рисуем ---------- */
-const balls = (t, off) => Array.from({ length: t.n }, (_, i) => {
-  const second = i >= t.a;
-  return '<div class="ball' + (second ? ' b' : '') + (i === t.a - 1 ? ' gap' : '') + (off === (second ? 'b' : 'a') ? ' off' : '') + '"></div>';
-}).join('');
+// Шкала 0–10: полоса до меньшего числа, точка — откуда идём, один прыжок на всё число
+function scale(q) {
+  const x = v => 30 + v * 50, Y = 100, dir = q.to > q.from ? 1 : -1, len = Math.abs(q.to - q.from);
+  let h = '<path d="M' + x(0) + ' ' + Y + 'H' + x(10) + '" stroke="#1d2540" stroke-width="3"/>'
+    + '<path d="M' + x(0) + ' ' + Y + 'H' + x(Math.min(q.from, q.to)) + '" stroke="#7634D2" stroke-width="9" stroke-linecap="round"/>';
+  for (let v = 0; v <= 10; v++) h += '<path d="M' + x(v) + ' ' + (Y - 9) + 'v18" stroke="#1d2540" stroke-width="3"/><text x="' + x(v) + '" y="' + (Y + 42) + '">' + v + '</text>';
+  const a = x(q.from), b = x(q.to), mid = (a + b) / 2, top = Y - 13, up = 46 + 6 * len;   // up — высота дуги
+  const turn = Math.atan2(up, b - mid) * 180 / Math.PI;                                   // наклон стрелки
+  h += '<path d="M' + a + ' ' + top + 'Q' + mid + ' ' + (top - up) + ' ' + b + ' ' + top + '" fill="none" stroke="#2F7CF0" stroke-width="5" stroke-linecap="round"/>'
+    + '<path d="M3 0l-17 -9v18z" fill="#2F7CF0" transform="translate(' + b + ' ' + top + ') rotate(' + turn + ')"/>'
+    + '<text class="jump" x="' + mid + '" y="' + (top - up / 2 - 9) + '">' + q.jump + '</text>';
+  return '<svg class="scale" viewBox="0 0 560 150" aria-hidden="true">' + h + '<circle cx="' + a + '" cy="' + Y + '" r="11" fill="#7634D2" stroke="#fff" stroke-width="3"/></svg>';
+}
 const SLOT = '<span class="slot">?</span>';
 const ok = v => '<span class="ok">' + v + '</span>';
-// пример: текст, верный ответ и какие кружки зачеркнуть в подсказке
-const sum  = t => ({ op: '+', right: t.n, text: v => t.a + ' + ' + t.b + ' = ' + v, off: '' });
-const diff = (t, gone) => ({ op: '-', right: gone === 'b' ? t.a : t.b, text: v => t.n + ' − ' + t[gone] + ' = ' + v, off: gone });
-const part = t => ({ op: '-', right: t.b, text: v => t.a + ' + ' + v + ' = ' + t.n, off: '' });
+// пример: текст, верный ответ, откуда и куда прыжок по шкале и подпись над ним
+const sum  = t => ({ op: '+', right: t.n, text: v => t.a + ' + ' + t.b + ' = ' + v, from: t.a, to: t.n, jump: '+' + t.b });
+const diff = (t, gone) => ({ op: '-', right: gone === 'b' ? t.a : t.b, text: v => t.n + ' − ' + t[gone] + ' = ' + v, from: t.n, to: t.n - t[gone], jump: '−' + t[gone] });
+const part = t => ({ op: '-', right: t.b, text: v => t.a + ' + ' + v + ' = ' + t.n, from: t.a, to: t.n, jump: '?' });
 
 /* ---------- кнопки-ответы ---------- */
 function answers(box, right, onWrong, onRight) {
@@ -355,11 +355,10 @@ function again(box, fn) {
 /* ---------- раунд ---------- */
 // cards(t) — примеры одной карточки по порядку; lines — строки, куда их писать
 function trainer(p, count, lines, cards, canGrow) {
-  let run = 0, now = null;         // now — пример на экране: нужен, чтобы включать и выключать кружки на ходу
+  let run = 0, now = null;         // now — пример на экране: нужен, чтобы включать и выключать шкалу на ходу
   const paint = () => {
     if (!now) return;
-    if (vis) now.seen = true;
-    $(p + 'Row').innerHTML = vis || now.hint ? balls(now.t, now.q.off) : '';
+    $(p + 'Row').innerHTML = vis || now.hint ? scale(now.q) : '';
   };
   const start = () => {
     const my = ++run, recent = [], back = {}, done = [];
@@ -386,14 +385,14 @@ function trainer(p, count, lines, cards, canGrow) {
         if (k >= list.length) { done.push(clean); if (!clean && !back[i]) back[i + 3] = t; card(); return; }   // ошибка: пара вернётся через две карточки
         const q = list[k], line = $(lines[k]);
         if (k) $(lines[k - 1]).classList.add('old');
-        const me = now = { t, q, hint: false, seen: false };
+        const me = now = { q, hint: false };
         paint();
         line.innerHTML = q.text(SLOT);
         answers($(p + 'Answers'), q.right, () => {
           clean = false;
-          me.hint = true; paint();   // кружки выключены — покажем их после ошибки
+          me.hint = true; paint();   // шкала выключена — после ошибки всё равно покажем
         }, (first, ms) => {
-          mark(t, q.op, first, ms, canGrow(q) && !me.seen);   // с кружками можно посчитать, поэтому уровень не растёт
+          mark(t, q.op, first, ms, canGrow(q));
           line.innerHTML = q.text(ok(q.right));
           later(() => step(k + 1), first ? 700 : 1500);
         });
@@ -418,9 +417,9 @@ document.querySelectorAll('.range').forEach(box => [5, 7, 10].forEach(n => {
   b.onclick = () => { max = n; save(); rangeDraw(); pair.start(); mix.start(); fit(true); };
   box.appendChild(b);
 }));
-/* ---------- кружки вкл/выкл ---------- */
+/* ---------- шкала вкл/выкл ---------- */
 document.querySelectorAll('.range').forEach(box => {
-  const b = document.createElement('button'); b.className = 'btn vis'; b.innerHTML = 'Кружки<i></i>';
+  const b = document.createElement('button'); b.className = 'btn vis'; b.innerHTML = 'Шкала<i></i>';
   b.onclick = () => { vis = !vis; save(); rangeDraw(); pair.paint(); mix.paint(); };
   b.setAttribute('role', 'switch');
   box.appendChild(b);
