@@ -193,6 +193,15 @@
   .btn.opt:active, .tile:active { transform: scale(.96); }
   .opt.yes { background: #c9f0d8 !important; box-shadow: 0 0 0 1.5px rgba(35, 160, 90, .55) !important; }
   .opt.no { background: #fbe0e6 !important; }
+  /* кот */
+  #cat { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: linear-gradient(#a3a1a0, #c6c4c4); overflow: hidden; }
+  #cat[open] { animation: catIn .4s .5s both; }   /* сначала видно зелёный ответ, потом кот */
+  #cat::backdrop { background: none; }
+  @keyframes catIn { from { opacity: 0; } }
+  #cat video { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+  #cat .btn { position: absolute; top: calc(12px + env(safe-area-inset-top)); width: 56px; height: 56px; margin: 0; padding: 0; font-size: 26px; line-height: 1; }
+  #catSound { left: calc(12px + env(safe-area-inset-left)); }
+  #catClose { right: calc(12px + env(safe-area-inset-right)); }
   .answers .btn.yes { background: var(--green) !important; color: #fff; }
   .tabs .btn.sel { background: var(--yellow) !important; box-shadow: none !important; }
 </style>
@@ -226,6 +235,13 @@
 
 </main>
 
+<!-- кот в награду: без повтора и паузы, можно закрыть и выключить звук -->
+<dialog id="cat" aria-label="Кот танцует">
+  <video id="catVideo" playsinline preload="auto" disablepictureinpicture disableremoteplayback></video>
+  <button class="btn" id="catSound"></button>
+  <button class="btn" id="catClose" aria-label="Закрыть">✕</button>
+</dialog>
+
 <footer>
   <button class="btn" id="prev">← Назад</button>
   <button class="btn main" id="next">Дальше →</button>
@@ -258,6 +274,7 @@ function go(i) {
 $('prev').onclick = () => go(cur - 1);
 $('next').onclick = () => go(cur + 1);
 document.addEventListener('keydown', e => {
+  if ($('cat').open) return;
   if (e.key === 'ArrowRight') go(cur + 1);
   if (e.key === 'ArrowLeft') go(cur - 1);
 });
@@ -314,7 +331,8 @@ function scale(q) {
   const x = v => 30 + v * 50, Y = 100, dir = q.to > q.from ? 1 : -1, len = Math.abs(q.to - q.from);
   let h = '<path d="M' + x(0) + ' ' + Y + 'H' + x(10) + '" stroke="#1d2540" stroke-width="3"/>'
     + '<path d="M' + x(0) + ' ' + Y + 'H' + x(Math.min(q.from, q.to)) + '" stroke="#7634D2" stroke-width="9" stroke-linecap="round"/>';
-  for (let v = 0; v <= 10; v++) h += '<path d="M' + x(v) + ' ' + (Y - 9) + 'v18" stroke="#1d2540" stroke-width="3"/><text x="' + x(v) + '" y="' + (Y + 42) + '">' + v + '</text>';
+  for (let v = 0; v <= 10; v++) h += '<path d="M' + x(v) + ' ' + (Y - 9) + 'v18" stroke="#1d2540" stroke-width="3"/>';
+  for (const v of [0, 5, 10]) h += '<text x="' + x(v) + '" y="' + (Y + 42) + '">' + v + '</text>';   // остальное — по делениям
   const a = x(q.from), b = x(q.to), mid = (a + b) / 2, top = Y - 13, up = 46 + 6 * len;   // up — высота дуги
   const turn = Math.atan2(up, b - mid) * 180 / Math.PI;                                   // наклон стрелки
   h += '<path d="M' + a + ' ' + top + 'Q' + mid + ' ' + (top - up) + ' ' + b + ' ' + top + '" fill="none" stroke="#2F7CF0" stroke-width="5" stroke-linecap="round"/>'
@@ -352,6 +370,38 @@ function again(box, fn) {
   b.textContent = 'Ещё раз'; b.onclick = fn; box.appendChild(b);
 }
 
+/* ---------- кот в награду ---------- */
+const CATS = ['cat', 'cat2', 'cat3', 'cat4'];
+let catLast = '';
+function catLoad() {               // на последней карточке — чтобы ролик успел загрузиться
+  const list = CATS.filter(c => c !== catLast);
+  catLast = list[Math.floor(Math.random() * list.length)];
+  $('catVideo').src = 'mov/' + catLast + '.mp4';
+}
+const catSound = on => { $('catVideo').muted = !on; $('catSound').textContent = on ? '🔊' : '🔇'; $('catSound').setAttribute('aria-label', on ? 'Выключить звук' : 'Включить звук'); };
+// Вызывать прямо из нажатия, без задержки: иначе iPhone не даст включить звук
+function catShow() {
+  const v = $('catVideo');
+  if (!v.getAttribute('src') || v.error) return;
+  catSound(true);
+  $('cat').showModal();
+  v.play().catch(e => {
+    if (e.name !== 'NotAllowedError') return catHide();
+    catSound(false); v.play().catch(catHide);      // браузер запретил звук — хотя бы без него
+  });
+}
+const catHide = () => { if ($('cat').open) $('cat').close(); };
+$('cat').addEventListener('close', () => { const v = $('catVideo'); v.pause(); v.removeAttribute('src'); v.load(); });
+$('catVideo').addEventListener('ended', catHide);
+$('catVideo').addEventListener('error', catHide);
+$('catVideo').addEventListener('contextmenu', e => e.preventDefault());
+$('catClose').onclick = catHide;
+$('catSound').onclick = () => catSound($('catVideo').muted);
+document.addEventListener('visibilitychange', () => {
+  if (!$('cat').open) return;
+  if (document.hidden) $('catVideo').pause(); else $('catVideo').play().catch(catHide);
+});
+
 /* ---------- раунд ---------- */
 // cards(t) — примеры одной карточки по порядку; lines — строки, куда их писать
 function trainer(p, count, lines, cards, canGrow) {
@@ -380,6 +430,7 @@ function trainer(p, count, lines, cards, canGrow) {
       }
       const t = back[i] ? swap(back[i]) : pick(recent);
       const list = cards(t);
+      if (i === count - 1) catLoad();
       let clean = true;
       const step = k => {
         if (k >= list.length) { done.push(clean); if (!clean && !back[i]) back[i + 3] = t; card(); return; }   // ошибка: пара вернётся через две карточки
@@ -393,6 +444,7 @@ function trainer(p, count, lines, cards, canGrow) {
           me.hint = true; paint();   // шкала выключена — после ошибки всё равно покажем
         }, (first, ms) => {
           mark(t, q.op, first, ms, canGrow(q));
+          if (i === count - 1 && k === list.length - 1) catShow();
           line.innerHTML = q.text(ok(q.right));
           later(() => step(k + 1), first ? 700 : 1500);
         });
