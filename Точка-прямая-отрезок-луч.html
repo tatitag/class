@@ -221,6 +221,8 @@
   .btn.opt:active, .tile:active { transform: scale(.96); }
   .opt.yes { background: #c9f0d8 !important; box-shadow: 0 0 0 1.5px rgba(35, 160, 90, .55) !important; }
   .opt.no { background: #fbe0e6 !important; }
+  /* верный ответ зелёный, выбранное число жёлтое: правило белых кнопок выше их перекрывало */
+  .answers .btn.yes { background: var(--green) !important; }
 </style>
 </head>
 <body>

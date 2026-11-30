@@ -195,9 +195,12 @@
   .opt.no { background: #fbe0e6 !important; }
   /* кот */
   #cat { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: linear-gradient(#a3a1a0, #c6c4c4); overflow: hidden; }
-  #cat[open] { animation: catIn .4s .5s both; }   /* сначала видно зелёный ответ, потом кот */
+  /* плавно: всё окно проявляется, кот чуть подрастает; закрытие — обратно */
+  #cat { opacity: 0; outline: none; transition: opacity .4s ease-in; will-change: opacity; }
+  #cat video { transform: scale(.94); transition: transform .4s ease-in; will-change: transform; }
+  #cat.in { opacity: 1; transition: opacity .6s ease-out; }
+  #cat.in video { transform: none; transition: transform .9s cubic-bezier(.22, 1, .36, 1); }
   #cat::backdrop { background: none; }
-  @keyframes catIn { from { opacity: 0; } }
   #cat video { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
   #cat .btn { position: absolute; top: calc(12px + env(safe-area-inset-top)); width: 56px; height: 56px; margin: 0; padding: 0; font-size: 26px; line-height: 1; }
   #catSound { left: calc(12px + env(safe-area-inset-left)); }
@@ -236,7 +239,7 @@
 </main>
 
 <!-- кот в награду: без повтора и паузы, можно закрыть и выключить звук -->
-<dialog id="cat" aria-label="Кот танцует">
+<dialog id="cat" autofocus aria-label="Кот танцует">
   <video id="catVideo" playsinline preload="auto" disablepictureinpicture disableremoteplayback></video>
   <button class="btn" id="catSound"></button>
   <button class="btn" id="catClose" aria-label="Закрыть">✕</button>
@@ -379,19 +382,41 @@ function catLoad() {               // на последней карточке �
   $('catVideo').src = 'mov/' + catLast + '.mp4';
 }
 const catSound = on => { $('catVideo').muted = !on; $('catSound').textContent = on ? '🔊' : '🔇'; $('catSound').setAttribute('aria-label', on ? 'Выключить звук' : 'Включить звук'); };
-// Вызывать прямо из нажатия, без задержки: иначе iPhone не даст включить звук
+// Вызывать прямо из нажатия, без задержки: иначе iPhone не даст включить звук.
+// Проявляем чуть позже — когда виден зелёный ответ и видео уже идёт (или через 1,5 с, если сеть медленная)
+const CAT_WAIT = 400, CAT_OUT = 400;
+let catTimers = [], catClosing = false;
+const catLater = (fn, ms) => catTimers.push(setTimeout(fn, ms));
 function catShow() {
-  const v = $('catVideo');
+  const v = $('catVideo'), d = $('cat');
   if (!v.getAttribute('src') || v.error) return;
+  const t0 = Date.now(), show = () => requestAnimationFrame(() => { if (!catClosing) d.classList.add('in'); });
+  catClosing = false; v.volume = 1;
   catSound(true);
-  $('cat').showModal();
+  d.showModal();
+  v.addEventListener('playing', () => catLater(show, Math.max(0, CAT_WAIT - (Date.now() - t0))), { once: true });
+  catLater(show, 1500);
   v.play().catch(e => {
+    if (e.name === 'AbortError' && catClosing) return;
     if (e.name !== 'NotAllowedError') return catHide();
     catSound(false); v.play().catch(catHide);      // браузер запретил звук — хотя бы без него
   });
 }
-const catHide = () => { if ($('cat').open) $('cat').close(); };
-$('cat').addEventListener('close', () => { const v = $('catVideo'); v.pause(); v.removeAttribute('src'); v.load(); });
+function catHide() {
+  const v = $('catVideo'), d = $('cat');
+  if (!d.open || catClosing) return;
+  catClosing = true;
+  catTimers.forEach(clearTimeout); catTimers = [];
+  d.classList.remove('in');
+  for (let i = 1; i <= 8; i++) catLater(() => { v.volume = 1 - i / 8; }, i * CAT_OUT / 8);   // звук уходит вместе с котом
+  catLater(() => d.close(), CAT_OUT + 30);
+}
+$('cat').addEventListener('cancel', e => { e.preventDefault(); catHide(); });
+$('cat').addEventListener('close', () => {
+  const v = $('catVideo');
+  catTimers.forEach(clearTimeout); catTimers = []; catClosing = true; $('cat').classList.remove('in');
+  v.pause(); v.removeAttribute('src'); v.load();
+});
 $('catVideo').addEventListener('ended', catHide);
 $('catVideo').addEventListener('error', catHide);
 $('catVideo').addEventListener('contextmenu', e => e.preventDefault());
@@ -446,7 +471,7 @@ function trainer(p, count, lines, cards, canGrow) {
           mark(t, q.op, first, ms, canGrow(q));
           if (i === count - 1 && k === list.length - 1) catShow();
           line.innerHTML = q.text(ok(q.right));
-          later(() => step(k + 1), first ? 700 : 1500);
+          later(() => step(k + 1), $('cat').open ? 1600 : first ? 700 : 1500);   // под котом экран меняем, когда его уже не видно
         });
       };
       step(0);
